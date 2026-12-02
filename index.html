@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walker Comment Studio</title>
+<style>
+body {
+  margin:0;
+  padding:20px;
+  background:#10101b;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+main {
+  max-width:650px;
+  margin:30px auto;
+  background:#1d1d30;
+  padding:22px;
+  border-radius:18px;
+}
+h1 {text-align:center;color:#b99aff}
+p {color:#ccc;line-height:1.5}
+select,button {
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:0;
+  border-radius:9px;
+  font-size:15px;
+}
+select {background:#303047;color:white}
+button {
+  background:#7952dc;
+  color:white;
+  font-weight:bold;
+}
+.item {
+  background:#303047;
+  padding:13px;
+  margin:10px 0;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
+.item button {margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎧 Walker Comment Studio</h1>
+<p>Create natural comment ideas for your Instagram post.
+Suggestions are for genuine, individual engagement.</p>
+
+<label>Choose a style</label>
+<select id="style">
+<option value="mixed">Mixed</option>
+<option value="excited">Excited</option>
+<option value="support">Supportive</option>
+<option value="creative">Creative</option>
+<option value="funny">Funny</option>
+</select>
+
+<label>Number of suggestions</label>
+<select id="amount">
+<option>5</option>
+<option>10</option>
+<option selected>20</option>
+</select>
+
+<button onclick="generate()">Generate comment ideas</button>
+<div id="status"></div>
+<div id="results"></div>
+<button onclick="download()">Download TXT</button>
+</main>
+
+<script>
+const ideas = {
+mixed: [
+"Which Alan Walker song is your favourite?",
+"Would you share this with an Alan Walker fan?",
+"Imagine @alanwalkermusic seeing this!",
+"What do you think the Walker community would say?",
+"Which track fits this post best?",
+"Tag a friend who loves Alan Walker's music.",
+"How long have you been a Walker fan?",
+"Would love to hear @alanwalkermusic's thoughts!",
+"What is your favourite memory connected to his music?",
+"Let's celebrate the music that brings fans together!"
+],
+excited: [
+"Walker fans, where are you?",
+"This deserves some love from the Walker community!",
+"Imagine the excitement if @alanwalkermusic noticed!",
+"Who else is excited about this?",
+"Sending good vibes to all Walker fans!"
+],
+support: [
+"Music brings people together!",
+"Much love to the Walker community!",
+"Keep creating amazing music!",
+"Always supporting talented artists!",
+"Hope this reaches the right music fans!"
+],
+creative: [
+"What soundtrack would you choose for this?",
+"Describe Alan Walker's music in three words.",
+"Which song would make this moment unforgettable?",
+"What would a Walker-inspired remix sound like?",
+"Which music artist should collaborate with him?"
+],
+funny: [
+"Walker fans, assemble!",
+"My playlist is asking for more Alan Walker!",
+"Is there ever a wrong time for good music?",
+"Walker community attendance check!",
+"My headphones know the assignment!"
+]
+};
+
+let comments = [];
+
+function generate() {
+ const style = document.getElementById("style").value;
+ const amount = Number(document.getElementById("amount").value);
+ const pool = ideas[style];
+ comments = [];
+
+ while(comments.length < amount) {
+   const idea = pool[Math.floor(Math.random()*pool.length)];
+   const variations = [
+     idea,
+     idea + " 🎧",
+     idea + " ✨",
+     idea + " ❤️"
+   ];
+   const result = variations[
+     Math.floor(Math.random()*variations.length)
+   ];
+   if(!comments.includes(result)) comments.push(result);
+ }
+
+ document.getElementById("status").textContent =
+ comments.length + " ideas generated";
+ render();
+}
+
+function render() {
+ const area = document.getElementById("results");
+ area.innerHTML = "";
+
+ comments.forEach((comment,index) => {
+   const item = document.createElement("div");
+   item.className = "item";
+
+   const text = document.createElement("div");
+   text.textContent = (index+1)+". "+comment;
+
+   const copy = document.createElement("button");
+   copy.textContent = "Copy idea";
+   copy.onclick = async () => {
+     await navigator.clipboard.writeText(comment);
+     copy.textContent = "Copied!";
+   };
+
+   item.append(text,copy);
+   area.appendChild(item);
+ });
+}
+
+function download() {
+ if(!comments.length) return;
+ const blob = new Blob([comments.join("\n")],
+ {type:"text/plain"});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "walker-comment-ideas.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+generate();
+</script>
+</body>
+</html>
